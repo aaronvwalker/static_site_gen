@@ -1,5 +1,6 @@
 from textnode import TextNode, TextType
 from htmlnode import HTMLNode, LeafNode, ParentNode
+import re
 
 def text_node_to_html_node(text_node):
     print(text_node)
@@ -18,10 +19,45 @@ def text_node_to_html_node(text_node):
     else:
         raise ValueError("Unsupported text type")
 
+def split_nodes_delimiter(old_nodes, delimiter, text_type):
+    new_nodes = []
+    if text_type == TextType.TEXT:
+        return old_nodes
+    type_dict = {"**" : TextType.BOLD,
+                 "__" : TextType.BOLD,
+                 "*" : TextType.ITALIC,
+                 "_": TextType.ITALIC,
+                 "`": TextType.CODE,
+                 "```": TextType.CODE
+                   }
+
+
+    if delimiter not in type_dict:
+        raise ValueError(f"Delimiter '{delimiter}' is not valid for text type {text_type}")
+    
+    for node in old_nodes:
+        parts = node.split(delimiter)
+        if len(parts) % 2 == 0:    #even number of parts, no delimiter found
+            raise Exception("delimiter not found")
+        for i, part in enumerate(parts, 1):
+            if i % 2 == 0:
+                new_nodes.append(TextNode(part, TextType.TEXT))
+            else:
+                new_nodes.append(part, type_dict[delimiter])   
+
+
+
+               
+               
+        
+    
 
 def main():
-    node = TextNode("This is my text", TextType.TEXT, "https://example.com")
+    node = TextNode("This is my **bold** text", TextType.TEXT, "https://example.com")
     print(node)  
+
+    results =split_nodes_delimiter([node], "**", TextType.BOLD)
+    print(results)
 
 
 if __name__ == "__main__":    
